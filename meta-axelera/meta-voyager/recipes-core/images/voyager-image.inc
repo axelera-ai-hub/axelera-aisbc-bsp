@@ -92,4 +92,16 @@ IMAGE_LINGUAS = "c"
 
 IMAGE_INIT_MANAGER  = "systemd"
 
+# Block both GPLv3 and LGPLv3 (both "only" and "or-later" variants)
+AXE_INCOMPATIBLE_LICENSE = " \
+    GPL-3.0-only \
+    GPL-3.0-or-later \
+    LGPL-3.0-only \
+    LGPL-3.0-or-later \
+    AGPL-3.0-only \
+    AGPL-3.0-or-later \
+"
+
+INCOMPATIBLE_LICENSE = "${@oe.utils.conditional('AXE_ENGINEERING_BUILD', '1', '', '${AXE_INCOMPATIBLE_LICENSE}', d)}"
+
 inherit voyager-image
