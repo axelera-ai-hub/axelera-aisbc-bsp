@@ -6,6 +6,7 @@ IMAGE_LINK_NAME = "${IMAGE_BASENAME}-${BUILD_VARIANT}${MACHINE}-${DISTRO_VERSION
 
 ENG_PACKAGES = " \
     clinfo \
+    cryptsetup \
     htop \
     iperf3 \
     librkcrypto-test \
