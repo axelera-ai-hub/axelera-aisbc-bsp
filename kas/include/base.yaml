@@ -187,6 +187,12 @@ local_conf_header:
     AXE_OPTEE_TA_SIGN_KEY_DIR = ""
     # AXE_OPTEE_TA_SIGN_KEY_DIR = "${TOPDIR}/../env/keys/optee"
 
+  data-encrypt: |
+    AXE_DATA_CRYPT ?= "0"
+    # Requires AXE_OPTEE_TA_SIGN_KEY_DIR.
+    # AXE_DATA_CRYPT ?= "1"
+    DISTRO_FEATURES:append = "${@' axe-data-crypt' if d.getVar('AXE_DATA_CRYPT') == '1' else ''}"
+
   engineering: |
     DISTRO_FEATURES:append = "${@' voyager-dm-verity' if d.getVar('AXE_ENGINEERING_BUILD') != '1' else ''}"
     AXE_ENGINEERING_BUILD ?= "1"
