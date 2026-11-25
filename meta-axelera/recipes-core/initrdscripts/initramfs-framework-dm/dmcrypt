@@ -1,0 +1,131 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+#
+# Unlocks /data with a credential derived by the AXELERA LUKS TA.
+#
+# On a fresh flash, /data is plaintext. Grow it to fit the LUKS2 header,
+# then encrypt it in place, then grow it again to fill the eMMC.
+
+# Part of the derivation input: changing it changes the credential, so it
+# must stay fixed for the life of the volume.
+DMCRYPT_CONTEXT="axe-data-v1"
+
+DMCRYPT_DEVICE="/dev/disk/by-partlabel/voyager-data"
+DMCRYPT_NAME="data"
+
+# Room for the LUKS2 header, made at the start of the partition by
+# --reduce-device-size: twice the header's 16 MiB, as cryptsetup recommends
+DMCRYPT_HEADER_ROOM_MIB=32
+
+# Less free space than this after the partition, in 512-byte sectors, means
+# it has already been grown
+DMCRYPT_GROWN_THRESHOLD_SECTORS=8196
+
+dmcrypt_enabled() {
+	# Installed only when AXE_DATA_CRYPT is enabled, so always on when present
+	return 0
+}
+
+dmcrypt_wait_supplicant() {
+	# OP-TEE can only load a TA once tee-supplicant has opened /dev/teepriv0
+	local i
+
+	for i in $(seq 50); do
+		if ls -l "/proc/$1/fd" 2>/dev/null | grep -q teepriv; then
+			return 0
+		fi
+		sleep 0.1
+	done
+
+	return 1
+}
+
+# We need to lock the TA before any "fatal", so that if the initramfs
+# drops into a root shell after a fatal it cannot derive the key.
+dmcrypt_fail() {
+	axe-luks-client --lock >/dev/null 2>&1
+	kill "$dmcrypt_supplicant_pid" 2>/dev/null
+	fatal "dmcrypt: ERROR: $1"
+}
+
+dmcrypt_credential() {
+	axe-luks-client --context "$DMCRYPT_CONTEXT"
+}
+
+dmcrypt_locate() {
+	local name
+
+	name=$(basename "$(readlink -f "$DMCRYPT_DEVICE")")
+	dmcrypt_disk=/dev/$(basename "$(readlink -f "/sys/class/block/$name/..")")
+	dmcrypt_part=$(cat "/sys/class/block/$name/partition")
+	dmcrypt_start=$(cat "/sys/class/block/$name/start")
+	dmcrypt_size=$(cat "/sys/class/block/$name/size")
+	dmcrypt_disk_size=$(cat "/sys/class/block/$(basename "$dmcrypt_disk")/size")
+}
+
+dmcrypt_resize() {
+	sfdisk --relocate gpt-bak-std "$dmcrypt_disk" >/dev/null 2>&1 || true
+	echo ",$1" | sfdisk --quiet --no-reread --no-tell-kernel \
+		-N "$dmcrypt_part" "$dmcrypt_disk" || return 1
+	partx --update --nr "$dmcrypt_part" "$dmcrypt_disk" || return 1
+	udevadm settle
+}
+
+dmcrypt_encrypt() {
+	dmcrypt_credential | cryptsetup reencrypt --encrypt --type luks2 \
+		--cipher aes-xts-plain64 --key-size 512 \
+		--pbkdf pbkdf2 --pbkdf-force-iterations 1000 \
+		--reduce-device-size "${DMCRYPT_HEADER_ROOM_MIB}M" \
+		--key-file=- --keyfile-size=64 "$DMCRYPT_DEVICE"
+}
+
+dmcrypt_run() {
+	msg "dmcrypt: starting tee-supplicant"
+	tee-supplicant &
+	dmcrypt_supplicant_pid=$!
+
+	dmcrypt_wait_supplicant "$dmcrypt_supplicant_pid" ||
+		dmcrypt_fail "tee-supplicant did not start"
+
+	udevadm wait --timeout=5 "$DMCRYPT_DEVICE" 2>/dev/null ||
+		dmcrypt_fail "$DMCRYPT_DEVICE not found"
+
+	[ "$(dmcrypt_credential | wc -c)" -eq 64 ] ||
+		dmcrypt_fail "credential derivation failed"
+
+	if ! cryptsetup isLuks "$DMCRYPT_DEVICE"; then
+		dmcrypt_locate
+
+		msg "dmcrypt: first boot: making room for LUKS2 header..."
+		# DMCRYPT_HEADER_ROOM_MIB * 2048 -> converts MiB to number of 512-byte sectors
+		dmcrypt_resize "$((dmcrypt_size + DMCRYPT_HEADER_ROOM_MIB * 2048))" ||
+			dmcrypt_fail "partition resize failed"
+
+		msg "dmcrypt: first boot: encrypting /data in place"
+		dmcrypt_encrypt || dmcrypt_fail "in-place encryption failed"
+	elif cryptsetup luksDump "$DMCRYPT_DEVICE" | grep -q 'online-reencrypt'; then
+		msg "dmcrypt: resuming the interrupted encryption"
+		dmcrypt_credential | cryptsetup reencrypt --resume-only \
+			--key-file=- --keyfile-size=64 "$DMCRYPT_DEVICE" ||
+			dmcrypt_fail "resuming the encryption failed"
+	fi
+
+	dmcrypt_locate
+	if [ $((dmcrypt_disk_size - dmcrypt_start - dmcrypt_size)) -ge "$DMCRYPT_GROWN_THRESHOLD_SECTORS" ]; then
+		msg "dmcrypt: growing the partition"
+		dmcrypt_resize + || dmcrypt_fail "partition grow failed"
+	fi
+
+	msg "dmcrypt: opening /data"
+	dmcrypt_credential | cryptsetup open --type luks2 \
+		--allow-discards \
+		--key-file=- --keyfile-size=64 "$DMCRYPT_DEVICE" "$DMCRYPT_NAME" ||
+		dmcrypt_fail "cannot open $DMCRYPT_DEVICE"
+
+	axe-luks-client --lock || dmcrypt_fail "cannot lock the TA"
+	msg "dmcrypt: /data opened as /dev/mapper/$DMCRYPT_NAME, TA locked"
+
+	# The root filesystem's systemd starts its own tee-supplicant
+	kill "$dmcrypt_supplicant_pid"
+	wait "$dmcrypt_supplicant_pid" 2>/dev/null
+}
