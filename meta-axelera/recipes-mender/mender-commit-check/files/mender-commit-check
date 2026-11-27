@@ -3,16 +3,24 @@ set -e
 
 MENDER_DIR="/var/lib/mender"
 
-if [ -d "${MENDER_DIR}"/scripts ]; then
+PRINTENV=fw_printenv
+upgrade_available="$(${PRINTENV} upgrade_available)"
+upgrade_available="${upgrade_available#upgrade_available=}"
+
+if [ "${upgrade_available}" = "1" ]; then
   /usr/bin/mender-update commit
+
+  rm -f "${MENDER_DIR}"/boot_attempted
 
   # Scripts are packaged with the artifact and are not needed after a
   # sucessfull boot.
-  rm -rf "${MENDER_DIR}"/scripts
+  if [ -d "${MENDER_DIR}"/scripts ]; then
+    rm -rf "${MENDER_DIR}"/scripts
+  fi
 
   if  [ -d "${MENDER_DIR}"/modules ]; then
       rm -rf "${MENDER_DIR}"/modules
   fi
 
-  rm -rf "${MENDER_DIR}/*.mender"
+  rm -rf "${MENDER_DIR}"/*.mender
 fi
