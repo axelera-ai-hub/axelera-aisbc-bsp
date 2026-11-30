@@ -35,4 +35,9 @@ RDEPENDS:${PN} = "\
     wget \
 "
 
+# Protobuf headers will also include abseil headers.
+# This will break onnxoptimizer build when attempting
+# to install the sdk via pip.
+RCONFLICTS:${PN} += "protobuf-dev"
+
 INSANE_SKIP:${PN} = "dev-deps"
