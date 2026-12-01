@@ -24,7 +24,19 @@ then
 
     # Restore labels on /data BEFORE creating the overlay directories
     # or exclude the overlay directories from this restorecon.
-    restorecon -rF /data/
+    # Do this only when the file contexts change (first boot, or an update
+    # that changes the policy), because a full relabel on every boot means
+    # tens of minutes once enough space is filled in /data, especially the
+    # Voyager SDK Docker container. Only update the marker on success.
+    MARKER="/data/.selinux-relabeled"
+    CTX_DIR="/etc/selinux/targeted/contexts/files"
+    CURRENT_HASH=$(sha256sum "$CTX_DIR"/file_contexts* 2>/dev/null | sha256sum | cut -d' ' -f1)
+    STORED_HASH=$(cat "$MARKER" 2>/dev/null)
+
+    if [ -f "$CTX_DIR/file_contexts" ] && [ "$CURRENT_HASH" != "$STORED_HASH" ]; then
+        echo "PREINIT: SELinux file contexts changed, relabeling /data"
+        restorecon -rF -e /data/docker -e /data/overlay /data/ && printf '%s\n' "$CURRENT_HASH" > "$MARKER"
+    fi
 
     mkdir -p $UPPER_DIR
     mkdir -p $WORK_DIR
