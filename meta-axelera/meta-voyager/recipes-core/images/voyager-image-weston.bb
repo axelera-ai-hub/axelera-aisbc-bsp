@@ -32,6 +32,8 @@ IMAGE_INSTALL:append = " \
 #    clamav \
 #"
 
+PACKAGE_EXCLUDE_COMPLEMENTARY += "protobuf"
+
 SYSTEMD_DEFAULT_TARGET = "graphical.target"
 
 do_image_wic[depends] += "virtual/kernel:do_deploy"
