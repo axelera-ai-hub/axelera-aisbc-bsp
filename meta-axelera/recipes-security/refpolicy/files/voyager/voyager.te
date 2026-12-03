@@ -1,6 +1,7 @@
 policy_module(voyager, 1.0.0)
 
 require {
+        attribute non_security_file_type;
         type avahi_t;
         type bin_t;
         type cgroup_t;
@@ -71,27 +72,26 @@ allow getty_t self:capability2 checkpoint_restore;
 allow klogd_t bin_t:file { execute map read };
 
 #============= mount_t ==============
+# volatile-binds mounts /home, /var/lib, /var/cache, /var/spool and /srv
+# as overlays using the mount command, so as mount_t. Overlayfs checks every
+# access through an overlay a second time with the mounter's credentials,
+# so mount_t needs the same access as the overlays' users.
+files_manage_non_security_dirs(mount_t)
+files_manage_non_security_files(mount_t)
+files_relabel_non_security_dirs(mount_t)
+files_relabel_non_security_files(mount_t)
+allow mount_t non_security_file_type:file execute;
+allow mount_t non_security_file_type:lnk_file manage_lnk_file_perms;
+
+# Files created through the overlays keep the caller's SELinux
+# user, not the mounter's system_u.
+domain_obj_id_change_exemption(mount_t)
+
+# Needed by the mount command itself to mount.
 allow mount_t configfs_t:dir search;
-allow mount_t home_root_t:dir add_name;
-allow mount_t initrc_runtime_t:dir { add_name remove_name write };
-allow mount_t init_var_lib_t:dir { add_name write };
 allow mount_t mnt_t:chr_file unlink;
-allow mount_t mnt_t:dir { add_name create remove_name };
-allow mount_t mnt_t:file { create rename write unlink };
-allow mount_t NetworkManager_var_lib_t:dir { add_name create remove_name rename reparent setattr write };
-allow mount_t NetworkManager_var_lib_t:file { create rename write };
-allow mount_t ntp_drift_t:dir { add_name write };
-allow mount_t ntp_drift_t:file { create setattr write };
 allow mount_t self:capability { dac_read_search fowner fsetid };
-allow mount_t systemd_logind_var_lib_t:dir create;
 allow mount_t unlabeled_t:filesystem mount;
-allow mount_t user_home_dir_t:dir { add_name create remove_name rename reparent };
-allow mount_t user_home_dir_t:file { create link rename unlink write };
-allow mount_t var_lib_t:dir { add_name create remove_name };
-allow mount_t var_lib_t:file { create unlink write };
-allow mount_t var_lib_t:lnk_file { getattr read };
-allow mount_t var_t:dir { add_name create remove_name };
-allow mount_t var_t:file { create rename write };
 
 #============= NetworkManager_t ==============
 allow NetworkManager_t lib_t:dir watch;
