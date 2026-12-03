@@ -16,6 +16,7 @@ require {
         type init_var_lib_t;
         type klogd_t;
         type lib_t;
+        type local_login_t;
         type mnt_t;
         type mount_t;
         type NetworkManager_runtime_t;
@@ -27,6 +28,7 @@ require {
         type root_t;
         type setfiles_t;
         type ssh_keygen_t;
+        type sshd_t;
         type syslogd_runtime_t;
         type syslogd_t;
         type system_dbusd_t;
@@ -73,6 +75,12 @@ allow getty_t self:capability2 checkpoint_restore;
 
 #============= klogd_t ==============
 allow klogd_t bin_t:file { execute map read };
+allow klogd_t syslogd_runtime_t:sock_file write;
+logging_send_syslog_msg(klogd_t)
+
+#============= local_login_t ==============
+allow local_login_t syslogd_runtime_t:sock_file write;
+logging_send_syslog_msg(local_login_t)
 
 #============= mount_t ==============
 # volatile-binds mounts /home, /var/lib, /var/cache, /var/spool and /srv
@@ -112,6 +120,9 @@ allow setfiles_t event_device_t:chr_file { read write };
 #============= ssh_keygen_t ==============
 allow ssh_keygen_t mnt_t:dir { add_name search write };
 allow ssh_keygen_t mnt_t:file { create getattr open write };
+
+#============= sshd_t ==============
+allow sshd_t syslogd_runtime_t:sock_file write;
 
 #============= system_dbusd_t ==============
 allow system_dbusd_t syslogd_runtime_t:sock_file write;
