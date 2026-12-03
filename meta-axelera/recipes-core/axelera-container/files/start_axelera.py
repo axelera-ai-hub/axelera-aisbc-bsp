@@ -76,6 +76,7 @@ COMMAND: start
   --container-name   Docker container identifier (alphanumeric, hyphens, periods, underscores)
   --detach           Start container in detach mode to allow to run command using exec (Mostly used for testing)
   --version          Voyager SDK version tag (e.g., 1.4.0)
+  --ubuntu-version   The Ubuntu LTS version running in the container (Default is 2404, can be forced to 2204 for older containers)
 
   Example:
     python3 start_axelera.py start --container-name axelera-voyager-sdk --version 1.4.0
@@ -128,6 +129,13 @@ def _subcommand(func):
             required=False,
             action="store_true",
             help="Start container in detach mode",
+        )
+        subparser.add_argument(
+            "--ubuntu-version",
+            required=False,
+            default="2404",
+            choices=["2204", "2404"],
+            help="Ubuntu LTS version of the container image (default: %(default)s)",
         )
 
     return subparser
@@ -433,7 +441,7 @@ def start(args):
         print("\nPlease resolve these system requirements before proceeding.")
         sys.exit(1)
 
-    image_tag = f"axelera-sdk-ubuntu-2204-arm64:{args.version}"
+    image_tag = f"axelera-sdk-ubuntu-{args.ubuntu_version}-arm64:{args.version}"
     if not image_exists_locally(image_tag):
         print_error(f"Required Docker image '{image_tag}' is not available locally.")
         print_info(
