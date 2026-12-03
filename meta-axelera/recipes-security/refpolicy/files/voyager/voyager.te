@@ -6,6 +6,8 @@ require {
         type cgroup_t;
         type configfs_t;
         type dnsmasq_t;
+        type dockerd_t;
+        type etc_t;
         type getty_t;
         type home_root_t;
         type initrc_runtime_t;
@@ -35,14 +37,17 @@ require {
         type tmpfs_t;
         type unlabeled_t;
         type user_home_dir_t;
+        type user_home_t;
+        type usr_t;
         type var_lib_t;
         type var_t;
+        type xdm_tmp_t;
         class blk_file { getattr ioctl open read };
         class capability2 checkpoint_restore;
         class capability { dac_read_search fowner fsetid };
         class chr_file { read write getattr link setattr unlink };
-        class dir { add_name create read remove_name rename reparent search setattr watch write };
-        class file { create execute getattr link map open read rename setattr unlink write };
+        class dir { add_name create mounton read remove_name rename reparent search setattr watch write };
+        class file { create execute getattr link map mounton open read rename setattr unlink write };
         class filesystem { getattr mount };
         class lnk_file { getattr read };
         class sock_file write;
@@ -54,6 +59,10 @@ allow avahi_t syslogd_runtime_t:sock_file write;
 #============= dnsmasq_t ==============
 allow dnsmasq_t NetworkManager_runtime_t:dir { read watch };
 allow dnsmasq_t syslogd_runtime_t:sock_file write;
+
+#============= dockerd_t ==============
+allow dockerd_t { etc_t user_home_t xdm_tmp_t }:dir mounton;
+allow dockerd_t { lib_t usr_t }:file mounton;
 
 #============= getty_t ==============
 allow getty_t self:capability2 checkpoint_restore;
