@@ -33,6 +33,7 @@ require {
         type systemd_logind_runtime_t;
         type systemd_logind_var_lib_t;
         type systemd_machined_runtime_t;
+        type systemd_resolved_runtime_t;
         type systemd_sessions_runtime_t;
         type systemd_sysusers_t;
         type tmpfs_t;
@@ -59,6 +60,7 @@ allow avahi_t syslogd_runtime_t:sock_file write;
 
 #============= dnsmasq_t ==============
 allow dnsmasq_t NetworkManager_runtime_t:dir { read watch };
+allow dnsmasq_t systemd_resolved_runtime_t:dir { read watch };
 allow dnsmasq_t syslogd_runtime_t:sock_file write;
 
 #============= dockerd_t ==============
