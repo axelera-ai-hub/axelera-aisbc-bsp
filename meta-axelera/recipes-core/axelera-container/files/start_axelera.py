@@ -542,7 +542,6 @@ def start(args):
         "-v /usr/lib/libmali-hook.so.1:/usr/lib/libmali-hook.so.1 "
         "-v /usr/lib/libmali.so.1:/usr/lib/libmali.so.1 "
         "-v /etc/OpenCL:/etc/OpenCL "
-        "-v /data/sdk/container/volumes/usr/lib/aarch64-linux-gnu/mali:/usr/lib/aarch64-linux-gnu/mali:ro "
         "-v /usr/lib/libMaliOpenCL.so.1:/usr/lib/libMaliOpenCL.so.1 "
         "-v /usr/share/vulkan/icd.d/mali.json:/usr/share/vulkan/icd.d/mali.json:ro "
         "-v /usr/lib/libMaliVulkan.so.1:/usr/lib/libMaliVulkan.so.1:ro "
