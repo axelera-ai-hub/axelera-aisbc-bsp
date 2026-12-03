@@ -5,15 +5,18 @@
 # and verifies the integrity of the archive using the checksum file.
 # It then loads the Docker image from the archive.
 
-if [ $# -ne 1 ]; then
-  echo "Usage: $0 <SDK-version>"
+if [ $# -lt 1 ] || [ $# -gt 2 ]; then
+  echo "Usage: $0 <SDK-version> [<Ubuntu-version>]"
   echo "Example: $0 1.2.5"
+  echo "         $0 1.2.5 2204"
+  echo "Ubuntu-version defaults to 2404."
   exit 1
 fi
 
 VERSION=$1
 VERSION_DIR="v${VERSION}"
-ARCHIVE_NAME="axelera-sdk-ubuntu-2204-arm64.tar"
+UBUNTU_VERSION=${2:-2404}
+ARCHIVE_NAME="axelera-sdk-ubuntu-${UBUNTU_VERSION}-arm64.tar"
 ARCHIVE_CHECKSUM="${ARCHIVE_NAME}.md5sum"
 REMOTE_URL="https://amarula-share.s3.eu-central-1.amazonaws.com"
 
