@@ -2,3 +2,4 @@ SUBSYSTEM=="mpp_class", DEVPATH=="/devices/platform/mpp-srv/mpp_class/mpp_servic
 SUBSYSTEM=="misc", KERNEL=="mali0", GROUP="axelera", MODE="0660"
 SUBSYSTEM=="devfreq", DEVPATH=="*/fb000000.gpu", ATTR{governor}="performance"
 ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="05e3", ATTRS{idProduct}=="0620", ATTR{power/control}="on"
+SUBSYSTEM=="block", KERNEL=="mmcblk0p*", ENV{ID_PART_ENTRY_NAME}=="security", SYMLINK+="block/by-name/security"
