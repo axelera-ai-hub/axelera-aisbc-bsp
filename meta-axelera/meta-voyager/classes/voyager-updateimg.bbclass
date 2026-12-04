@@ -14,6 +14,7 @@ IMAGE_CMD:voyager-updateimg() {
     -m "${IMGDEPLOYDIR}"/"${IMAGE_NAME}"-voyager-update-manifest.json \
     -f "${IMGDEPLOYDIR}"/"${IMAGE_NAME}"-voyager-update-files.tar.zst \
     -k ${AXE_MENDER_ARTIFACT_SIGN_KEY} \
+    -s "${DEPLOY_DIR_IMAGE}/mender-state-scripts/ArtifactCommit_Leave_50_rollback_index" \
     -o ${IMGDEPLOYDIR}/${IMAGE_NAME}.mender
 
   ln -sf "${IMAGE_NAME}".mender \
@@ -69,3 +70,4 @@ do_image_voyager_updateimg[depends] += "\
 "
 
 do_image_voyager_updateimg[prefuncs] += " do_create_update_tarball do_write_mender_manifest"
+do_image_voyager_updateimg[depends] += "mender-axelera-state-scripts:do_deploy"

@@ -18,6 +18,7 @@ IMAGE_INSTALL:append = " \
     fontconfig \
     fontconfig-utils \
     libdrm-tests \
+    mender-axelera-state-scripts \
     mesa-demos \
     ta-security-rollback-checkpoint \
     ttf-noto-emoji-color \

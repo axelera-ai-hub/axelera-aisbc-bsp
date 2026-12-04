@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+set -e
+
+log_message() {
+    echo "${1}" >&2
+}
+
+PRINTENV=fw_printenv
+upgrade_available="$(${PRINTENV} upgrade_available)"
+upgrade_available="${upgrade_available#upgrade_available=}"
+
+if [ "${upgrade_available}" = "0" ]; then
+  if ! output=$(security-rollback-checkpoint commit 2>&1); then
+    log_message "Failed to update rollback index: ${output}"
+    exit 1
+  fi
+  log_message "${output}"
+fi
