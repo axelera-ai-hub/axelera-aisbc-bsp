@@ -2,6 +2,8 @@
 Description=Auto commit if needed
 After=data.mount factory.mount var-lib.mount
 After=mender-update-verifier.service
+After=tee-supplicant.service
+Requires=tee-supplicant.service
 
 [Service]
 ExecStart=/usr/bin/mender-commit-check
