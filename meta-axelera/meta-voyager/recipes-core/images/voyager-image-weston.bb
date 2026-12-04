@@ -19,6 +19,7 @@ IMAGE_INSTALL:append = " \
     fontconfig-utils \
     libdrm-tests \
     mesa-demos \
+    ta-security-rollback-checkpoint \
     ttf-noto-emoji-color \
     wayland \
     weston-xwayland \
