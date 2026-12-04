@@ -36,6 +36,11 @@ SRC_URI = " \
     file://prevent-rollback.cfg \
 "
 
+SRC_URI:append = "${@'' \
+    if bb.utils.to_boolean(d.getVar('AXE_OPTEE_ALWAYS_USE_SECURITY_PARTITION') or '0') \
+    else ' file://security-partition-disable.cfg'}"
+
+
 SRC_URI:append = " ${@'file://fit-signature.cfg' if d.getVar('AXE_UBOOT_SIGN_KEY_DIR') else ''}"
 
 SRC_URI:append = " ${@bb.utils.contains('CPU_SERIES', 'RK356X', 'file://${CURDIR}/rk356x/0001-add-firefly-rk3566_defconfig.patch', '', d)} \

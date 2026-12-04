@@ -194,3 +194,5 @@ local_conf_header:
 
   avb-anti-rollback-protection: |
     AVB_ROLLBACK_INDEX ?= "0"
+    # "1" / "y" = eMMC security partition, "0" / "n" = RPMB
+    AXE_OPTEE_ALWAYS_USE_SECURITY_PARTITION ?= "1"
