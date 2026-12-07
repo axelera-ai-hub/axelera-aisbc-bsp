@@ -18,6 +18,7 @@ MENDER_VBMETA_PART_A=""
 MENDER_VBMETA_PART_B=""
 MENDER_BOOTPART_TO_UPDATE=""
 MENDER_VBMETAPART_TO_UPDATE=""
+MENDER_DIR="/var/lib/mender"
 
 jq_read() {
     _file="${2}"
@@ -273,6 +274,19 @@ EOF
 
     Cleanup)
         rm -rf "${STAGING_DIR}"
+        rm -f "${MENDER_DIR}"/boot_attempted
+
+        # Scripts are packaged with the artifact and are not needed after a
+        # sucessfull boot.
+        if [ -d "${MENDER_DIR}"/scripts ]; then
+          rm -rf "${MENDER_DIR}"/scripts
+        fi
+
+        if  [ -d "${MENDER_DIR}"/modules ]; then
+          rm -rf "${MENDER_DIR}"/modules
+        fi
+
+        rm -rf "${MENDER_DIR}"/*.mender
         ;;
 esac
 
