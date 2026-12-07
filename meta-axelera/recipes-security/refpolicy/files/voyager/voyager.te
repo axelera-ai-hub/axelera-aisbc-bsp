@@ -46,7 +46,7 @@ require {
         class blk_file { getattr ioctl open read };
         class capability2 checkpoint_restore;
         class capability { dac_read_search fowner fsetid };
-        class chr_file { read write getattr link setattr unlink };
+        class chr_file { create getattr link read rename setattr unlink write };
         class dir { add_name create mounton read remove_name rename reparent search setattr watch write };
         class file { create execute getattr link map mounton open read rename setattr unlink write };
         class filesystem { getattr mount };
@@ -82,6 +82,9 @@ files_relabel_non_security_dirs(mount_t)
 files_relabel_non_security_files(mount_t)
 allow mount_t non_security_file_type:file execute;
 allow mount_t non_security_file_type:lnk_file manage_lnk_file_perms;
+# Overlayfs records deletions on the lower layer files as 0:0 character
+# devices in the upper dir.
+allow mount_t non_security_file_type:chr_file { create getattr link rename setattr unlink };
 
 # Files created through the overlays keep the caller's SELinux
 # user, not the mounter's system_u.
@@ -89,7 +92,6 @@ domain_obj_id_change_exemption(mount_t)
 
 # Needed by the mount command itself to mount.
 allow mount_t configfs_t:dir search;
-allow mount_t mnt_t:chr_file unlink;
 allow mount_t self:capability { dac_read_search fowner fsetid };
 allow mount_t unlabeled_t:filesystem mount;
 
