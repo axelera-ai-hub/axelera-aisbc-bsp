@@ -24,7 +24,7 @@ def runYoctoTargetBuild(String target, String config) {
 throttle(['heavy_job']) { node('axelera-node') {
   def credentials = ['c4f9fa8c-45d7-459e-a645-203f1245d914', '9af8a985-9516-467e-b9cb-0174692fe8c0']
   def manifestUrl = "${GERRIT_SSH_JENKINSBUILDER_URL}/axelera/meta-axelera.git"
-  def options = [ history: true, branch: "${GERRIT_BRANCH}" ]
+  def options = [ history: true, branch: "${GERRIT_BRANCH}", cleanUp: false, preBuildCleanUp: false ]
   def buildCode
   env.GERRIT_TOPIC = ''
 
