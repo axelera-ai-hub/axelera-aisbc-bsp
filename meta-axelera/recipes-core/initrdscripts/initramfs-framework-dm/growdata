@@ -1,0 +1,42 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+#
+# Grows the /data partition to fill the eMMC. For unencrypted builds:
+# with encryption, the dmcrypt module does this instead.
+
+GROWDATA_DEVICE="/dev/disk/by-partlabel/voyager-data"
+
+# Less free space than this after the partition, in 512-byte sectors, means
+# it has already been grown.
+GROWDATA_GROWN_THRESHOLD_SECTORS=8196
+
+growdata_enabled() {
+	return 0
+}
+
+growdata_run() {
+	local name disk part start size disk_size
+
+	if ! udevadm wait --timeout=5 "$GROWDATA_DEVICE" 2>/dev/null; then
+		msg "growdata: $GROWDATA_DEVICE not found, not growing"
+		return 0
+	fi
+
+	name=$(basename "$(readlink -f "$GROWDATA_DEVICE")")
+	disk=/dev/$(basename "$(readlink -f "/sys/class/block/$name/..")")
+	part=$(cat "/sys/class/block/$name/partition")
+	start=$(cat "/sys/class/block/$name/start")
+	size=$(cat "/sys/class/block/$name/size")
+	disk_size=$(cat "/sys/class/block/$(basename "$disk")/size")
+
+	[ $((disk_size - start - size)) -ge "$GROWDATA_GROWN_THRESHOLD_SECTORS" ] || return 0
+
+	msg "growdata: growing the partition"
+	sfdisk --relocate gpt-bak-std "$disk" >/dev/null 2>&1 || true
+	if echo ",+" | sfdisk --quiet --no-reread --no-tell-kernel -N "$part" "$disk" &&
+	   partx --update --nr "$part" "$disk"; then
+		udevadm settle
+	else
+		msg "growdata: WARNING: growing the partition failed"
+	fi
+}

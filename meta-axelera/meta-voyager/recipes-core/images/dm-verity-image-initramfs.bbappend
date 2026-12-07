@@ -4,7 +4,7 @@ IMAGE_FSTYPES = "cpio.gz"
 IMAGE_CLASSES = "dm-verity-img"
 IMAGE_ROOTFS_SIZE = "8192"
 
-PACKAGE_INSTALL:append = "${@bb.utils.contains('DISTRO_FEATURES', 'axe-data-crypt', ' initramfs-module-dmcrypt', '', d)}"
+PACKAGE_INSTALL:append = "${@bb.utils.contains('DISTRO_FEATURES', 'axe-data-crypt', ' initramfs-module-dmcrypt', ' initramfs-module-growdata', d)}"
 
 AXE_DM_VERITY = "${@bb.utils.contains('DISTRO_FEATURES', 'voyager-dm-verity', '1', '0', d)}"
 
