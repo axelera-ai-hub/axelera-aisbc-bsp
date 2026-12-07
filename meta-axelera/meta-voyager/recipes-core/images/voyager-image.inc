@@ -57,7 +57,6 @@ IMAGE_INSTALL = " \
     os-release \
     packagegroup-core-boot \
     packagegroup-core-selinux \
-    parted \
     pciutils \
     python3 \
     python3-pip \
@@ -79,7 +78,6 @@ IMAGE_INSTALL:append:itx-3588j = " \
 
 IMAGE_INSTALL:append = "${@' ' + (d.getVar('ENG_PACKAGES') or '') if d.getVar('AXE_ENGINEERING_BUILD') == '1' else ''}"
 
-PREFERRED_VERSION:parted = "3.6"
 PREFERRED_VERSION:strace = "6.9"
 
 IMAGE_LINGUAS = " "
