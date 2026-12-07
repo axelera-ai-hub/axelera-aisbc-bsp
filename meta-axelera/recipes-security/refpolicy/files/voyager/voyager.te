@@ -9,6 +9,7 @@ require {
         type dnsmasq_t;
         type dockerd_t;
         type etc_t;
+        type event_device_t;
         type getty_t;
         type home_root_t;
         type initrc_runtime_t;
@@ -106,6 +107,7 @@ allow NetworkManager_t systemd_sessions_runtime_t:dir watch;
 
 #============= setfiles_t ==============
 allow setfiles_t root_t:chr_file { read write };
+allow setfiles_t event_device_t:chr_file { read write };
 
 #============= ssh_keygen_t ==============
 allow ssh_keygen_t mnt_t:dir { add_name search write };
