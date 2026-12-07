@@ -28,6 +28,7 @@ IMAGE_INSTALL = " \
     avahi-utils \
     axelera-container \
     curl \
+    data-growfs \
     docker \
     e2fsprogs-mke2fs \
     e2fsprogs-resize2fs \

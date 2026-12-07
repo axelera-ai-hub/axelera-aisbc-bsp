@@ -3,8 +3,8 @@ INHERIT:append = " mender-full"
 
 # Mender creates an image for the data partition with a bootstrap file.
 IMAGE_FSTYPES += " dataimg factoryimg"
-MENDER_FEATURES_ENABLE:append = " mender-uboot mender-growfs-data"
-MENDER_FEATURES_DISABLE:append = " mender-grub mender-image-uefi mender-auth-install"
+MENDER_FEATURES_ENABLE:append = " mender-uboot"
+MENDER_FEATURES_DISABLE:append = " mender-grub mender-image-uefi mender-auth-install mender-growfs-data"
 
 MENDER_ARTIFACT_NAME = "voyager-${DISTRO_VERSION}"
 
