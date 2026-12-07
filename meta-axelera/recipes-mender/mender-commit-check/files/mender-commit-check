@@ -7,7 +7,23 @@ PRINTENV=fw_printenv
 upgrade_available="$(${PRINTENV} upgrade_available)"
 upgrade_available="${upgrade_available#upgrade_available=}"
 
+EXPECTED_SHA_FILE="/usr/share/mender/ArtifactCommit_Leave_50_rollback_index.sha256"
+TARGET_SCRIPT="${MENDER_DIR}/scripts/ArtifactCommit_Leave_50_rollback_index"
+
 if [ "${upgrade_available}" = "1" ]; then
+
+  if [ ! -f "${TARGET_SCRIPT}" ]; then
+    echo "Missing state script ${TARGET_SCRIPT} prior to commit" >&2
+    exit 1
+  fi
+
+  expected_sha=$(awk '{print $1}' "${EXPECTED_SHA_FILE}")
+  actual_sha=$(sha256sum "${TARGET_SCRIPT}" | awk '{print $1}')
+  if [ "${actual_sha}" != "${expected_sha}" ]; then
+    echo "State script checksum mismatch: expected ${expected_sha}, got ${actual_sha}" >&2
+    exit 1
+  fi
+
   /usr/bin/mender-update commit
 
   rm -f "${MENDER_DIR}"/boot_attempted
