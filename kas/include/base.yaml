@@ -93,6 +93,12 @@ repos:
     commit: bf419154d340fa8198a999bdd6583734c8f1eaa0
     signed: false
 
+  meta-wayland:
+    url: "https://codeberg.org/flk/meta-wayland.git"
+    branch: "scarthgap"
+    commit: 25850e97205eaa1b54882197ceaa6814c0403b4a
+    signed: false
+
   meta-rockchip:
     url: "https://github.com/JeffyCN/meta-rockchip.git"
     branch: scarthgap
