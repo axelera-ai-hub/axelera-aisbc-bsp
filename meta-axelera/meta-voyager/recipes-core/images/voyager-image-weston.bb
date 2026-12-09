@@ -25,7 +25,6 @@ IMAGE_INSTALL:append = " \
     ttf-noto-emoji-color \
     wayland \
     weston-xwayland \
-    xfce4-terminal \
     xhost \
     xwayland \
 "

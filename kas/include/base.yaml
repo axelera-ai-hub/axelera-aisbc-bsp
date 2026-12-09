@@ -62,7 +62,6 @@ repos:
       meta-python:
       meta-networking:
       meta-multimedia:
-      meta-xfce:
 
   meta-security:
     url: "https://git.yoctoproject.org/meta-security"
