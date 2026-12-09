@@ -11,3 +11,6 @@ SRC_URI:append:axelera-machine = " \
 do_install:append:axelera-machine () {
     install -m 0644 ${WORKDIR}/systemd-pstore.service ${D}${systemd_unitdir}/system/
 }
+
+# vconsole pulls in kbd-keymaps-pine (GPLv3)
+PACKAGECONFIG:remove = "vconsole"
