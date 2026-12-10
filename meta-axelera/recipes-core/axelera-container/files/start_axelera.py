@@ -544,6 +544,8 @@ def start(args):
         "-v /etc/OpenCL:/etc/OpenCL "
         "-v /data/sdk/container/volumes/usr/lib/aarch64-linux-gnu/mali:/usr/lib/aarch64-linux-gnu/mali:ro "
         "-v /usr/lib/libMaliOpenCL.so.1:/usr/lib/libMaliOpenCL.so.1 "
+        "-v /usr/share/vulkan/icd.d/mali.json:/usr/share/vulkan/icd.d/mali.json:ro "
+        "-v /usr/lib/libMaliVulkan.so.1:/usr/lib/libMaliVulkan.so.1:ro "
         f"-v /usr/lib/gstreamer-1.0/libgstrockchipmpp.so:/opt/axelera/runtime-{args.version}-1/lib/gstreamer-1.0/libgstrockchipmpp.so "
         "-v /usr/lib/librockchip_mpp.so.1:/usr/lib/librockchip_mpp.so.1 "
         "-v /usr/lib/librga.so.2:/usr/lib/librga.so.2 "
