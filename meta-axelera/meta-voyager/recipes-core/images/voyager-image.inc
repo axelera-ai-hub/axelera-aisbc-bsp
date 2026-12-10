@@ -7,6 +7,7 @@ IMAGE_LINK_NAME = "${IMAGE_BASENAME}-${BUILD_VARIANT}${MACHINE}-${DISTRO_VERSION
 ENG_PACKAGES = " \
     clinfo \
     cryptsetup \
+    fio \
     htop \
     iperf3 \
     librkcrypto-test \
@@ -33,7 +34,6 @@ IMAGE_INSTALL = " \
     e2fsprogs-mke2fs \
     e2fsprogs-resize2fs \
     ffmpeg-rockchip \
-    fio \
     gstreamer1.0-libav \
     gstreamer1.0-plugins-bad \
     gstreamer1.0-plugins-base \
