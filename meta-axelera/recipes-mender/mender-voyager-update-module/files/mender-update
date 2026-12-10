@@ -202,7 +202,7 @@ case "${STATE}" in
 
         cd "${STAGING_DIR}"
         printf "\nUnpacking %s\n" "${update_tar}"
-        tar -I pzstd -xf ./"${update_tar}"
+        pzstd -q -d -c ./"${update_tar}" | tar -xf -
 
         if [ ! -f contents.json ]; then
             log_message "contents.json does not exist in ${update_tar}!" 1>&2

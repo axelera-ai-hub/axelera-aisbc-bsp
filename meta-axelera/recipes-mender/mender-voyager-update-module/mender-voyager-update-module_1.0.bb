@@ -8,6 +8,7 @@ RDEPENDS:${PN} += "\
     jq \
     mender-update \
     python3-core \
+    zstd \
 "
 
 SRC_URI = " \
