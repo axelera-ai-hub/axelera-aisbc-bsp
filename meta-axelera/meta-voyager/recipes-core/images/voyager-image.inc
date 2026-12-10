@@ -60,7 +60,6 @@ IMAGE_INSTALL = " \
     python3 \
     python3-pip \
     rockchip-libmali \
-    tar\
     u-boot-fw-utils \
     udev-conf-axelera \
     usbutils \
