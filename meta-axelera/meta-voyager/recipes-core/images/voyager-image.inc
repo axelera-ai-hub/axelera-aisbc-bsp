@@ -40,7 +40,6 @@ IMAGE_INSTALL = " \
     gstreamer1.0-plugins-good \
     gstreamer1.0-plugins-ugly \
     gstreamer1.0-rockchip \
-    gzip \
     kernel-module-axelera \
     kernel-module-g-zero \
     kernel-module-usb-f-ss-lb \
