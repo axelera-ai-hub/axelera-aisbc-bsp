@@ -14,7 +14,6 @@ IMAGE_FEATURES:append = " \
 "
 
 IMAGE_INSTALL:append = " \
-    alsa-utils \
     fontconfig \
     fontconfig-utils \
     foot \
@@ -27,6 +26,10 @@ IMAGE_INSTALL:append = " \
     weston-xwayland \
     xhost \
     xwayland \
+"
+
+ENG_PACKAGES += "\
+    alsa-utils \
 "
 
 # security tools
