@@ -80,7 +80,7 @@ IMAGE_INSTALL:append = "${@' ' + (d.getVar('ENG_PACKAGES') or '') if d.getVar('A
 
 PREFERRED_VERSION:strace = "6.9"
 
-IMAGE_LINGUAS = " "
+IMAGE_LINGUAS = "c"
 
 IMAGE_INIT_MANAGER  = "systemd"
 
