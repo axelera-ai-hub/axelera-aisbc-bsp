@@ -19,6 +19,7 @@ ENG_PACKAGES = " \
     strace \
     stress-ng \
     u3loop \
+    voyager-sdk \
     vulkan-tools \
     kernel-module-usbtest \
 "
@@ -68,7 +69,6 @@ IMAGE_INSTALL = " \
     u-boot-fw-utils \
     udev-conf-axelera \
     usbutils \
-    voyager-sdk \
     wireguard-tools \
     xauth \
 "
