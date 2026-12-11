@@ -76,6 +76,11 @@ IMAGE_INSTALL:append:itx-3588j = " \
 
 IMAGE_INSTALL:append = "${@' ' + (d.getVar('ENG_PACKAGES') or '') if d.getVar('AXE_ENGINEERING_BUILD') == '1' else ''}"
 
+# package-management installs ROOTFS_PKGMANAGE ("dpkg apt").
+# apt doesn't work anyways and pulls in bash (GPLv3).
+# keep dpkg only, as we need it for kernel driver upgrades.
+FEATURE_PACKAGES_package-management:remove = "apt"
+
 PREFERRED_VERSION:strace = "6.9"
 
 IMAGE_LINGUAS = "c"
