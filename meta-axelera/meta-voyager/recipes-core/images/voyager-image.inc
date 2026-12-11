@@ -14,6 +14,7 @@ ENG_PACKAGES = " \
     lmsensors \
     minicom \
     optee-test-rockchip \
+    packagegroup-core-selinux \
     testusb \
     strace \
     stress-ng \
@@ -44,6 +45,7 @@ IMAGE_INSTALL = " \
     kernel-module-g-zero \
     kernel-module-usb-f-ss-lb \
     libdrm \
+    libselinux-bin \
     libubootenv \
     libzip \
     mender-commit-check \
@@ -55,10 +57,13 @@ IMAGE_INSTALL = " \
     optee-rockchip \
     os-release \
     packagegroup-core-boot \
-    packagegroup-core-selinux \
     pciutils \
+    policycoreutils-loadpolicy \
+    policycoreutils-sestatus \
+    policycoreutils-setfiles \
     python3 \
     python3-pip \
+    refpolicy \
     rockchip-libmali \
     u-boot-fw-utils \
     udev-conf-axelera \
