@@ -17,6 +17,7 @@ IMAGE_INSTALL:append = " \
     fontconfig \
     fontconfig-utils \
     foot \
+    glslang \
     libdrm-tests \
     mender-axelera-state-scripts \
     mesa-demos \
