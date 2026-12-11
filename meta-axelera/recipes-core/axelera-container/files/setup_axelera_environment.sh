@@ -19,6 +19,12 @@ UBUNTU_VERSION=${2:-2404}
 ARCHIVE_NAME="axelera-sdk-ubuntu-${UBUNTU_VERSION}-arm64.tar"
 ARCHIVE_CHECKSUM="${ARCHIVE_NAME}.md5sum"
 REMOTE_URL="https://amarula-share.s3.eu-central-1.amazonaws.com"
+IMAGE_TAG="axelera-sdk-ubuntu-${UBUNTU_VERSION}-arm64:${VERSION}"
+
+if docker image inspect "$IMAGE_TAG" >/dev/null 2>&1; then
+  echo "Docker image $IMAGE_TAG is already loaded, nothing to do."
+  exit 0
+fi
 
 # Create version-specific directory
 mkdir -p "$VERSION_DIR"
