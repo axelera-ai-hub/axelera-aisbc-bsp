@@ -1,0 +1,59 @@
+From a6294e302b1bb7490517d6560ee7d2c2cb520c8d Mon Sep 17 00:00:00 2001
+From: Patrick Barsanti <patrick.barsanti@amarulasolutions.com>
+Date: Mon, 14 Dec 2026 16:36:39 +0100
+Subject: [PATCH] desktop-shell: Don't re-trigger the output resize from its
+ own handler
+
+While output->resizing is set, the DRM backend skips the repaint, and
+weston_output_repaint() emits output_resized_signal to let the shell
+resize maximized and fullscreen surfaces.
+
+handle_output_resized_shsurfs() clears output->resizing and then resizes
+those surfaces. set_shsurf_size_maximized_or_fullscreen() sets
+output->resizing again whenever the view list needs a rebuild, which
+repositioning a surface with subsurfaces (e.g. foot's client-side
+decorations) always causes. So the flag never stays cleared: every
+repaint is skipped, no frame reaches the screen and no frame callbacks
+are sent, while the panel and background are reconfigured and redrawn
+on every attempt. A maximized foot window freezes the whole desktop.
+
+Clear the flag after the surfaces have been resized instead, so the
+handler can't re-trigger itself.
+
+Upstream-Status: Pending
+Signed-off-by: Patrick Barsanti <patrick.barsanti@amarulasolutions.com>
+---
+ desktop-shell/shell.c | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/desktop-shell/shell.c b/desktop-shell/shell.c
+index c9f196aa..9fae5fea 100644
+--- a/desktop-shell/shell.c
++++ b/desktop-shell/shell.c
+@@ -4750,9 +4750,6 @@ handle_output_resized_shsurfs(struct desktop_shell *shell)
+ 	struct shell_surface *shsurf;
+ 	struct shell_output *shell_output;
+ 
+-	wl_list_for_each(shell_output, &shell->output_list, link)
+-		shell_output->output->resizing = false;
+-
+ 	wl_list_for_each(shsurf, &shell->shsurf_list, link) {
+ 		struct weston_desktop_surface *dsurface =
+ 			shsurf->desktop_surface;
+@@ -4768,6 +4765,14 @@ handle_output_resized_shsurfs(struct desktop_shell *shell)
+ 			}
+ 		}
+ 	}
++
++	/* Clear the flag only after resizing: set_shsurf_size_maximized_or_fullscreen()
++	 * sets it again whenever the view list needs a rebuild, which
++	 * repositioning a surface with subsurfaces always causes. Clearing it
++	 * first makes every repaint resize again, and reconfigure the panel and
++	 * background, forever. */
++	wl_list_for_each(shell_output, &shell->output_list, link)
++		shell_output->output->resizing = false;
+ }
+ 
+ 
+-- 
+2.43.0
