@@ -123,5 +123,9 @@ do_compile:append() {
         ${SIGN_TOOL} cc --chip 3588
         ${SIGN_TOOL} lk --key keys/dev.key --pubkey keys/dev.pubkey
         ${SIGN_TOOL} sb --idb idblock.bin
+
+        # Sign the USB loader too: once OTP is burned, the BootROM only
+        # accepts signed loaders in MaskROM mode.
+        ${SIGN_TOOL} sl --loader $(readlink -f ${RK_LOADER_BIN})
     fi
 }
