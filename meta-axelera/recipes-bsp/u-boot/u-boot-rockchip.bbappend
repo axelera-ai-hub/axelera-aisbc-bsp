@@ -70,6 +70,18 @@ RK_UBOOT_SPL = "${@'1' if d.getVar('AXE_UBOOT_SIGN_KEY_DIR') else ''}"
 # U-Boot. Leave empty for an unsigned build.
 AXE_UBOOT_SIGN_KEY_DIR ?= ""
 
+# Set from kas/include/base.yaml.
+AXE_UBOOT_BURN_KEY_HASH ?= "0"
+
+# meta-rockchip runs "make.sh ${RK_UBOOT_CFG} --spl-new"; extra arguments
+# are passed on to fit.sh. Empty falls back to RK_SOC_FAMILY.
+RK_UBOOT_CFG = "${@'${RK_SOC_FAMILY} --burn-key-hash' if bb.utils.to_boolean(d.getVar('AXE_UBOOT_BURN_KEY_HASH')) else ''}"
+
+python () {
+    if bb.utils.to_boolean(d.getVar('AXE_UBOOT_BURN_KEY_HASH')) and not d.getVar('AXE_UBOOT_SIGN_KEY_DIR'):
+        bb.fatal("AXE_UBOOT_BURN_KEY_HASH requires AXE_UBOOT_SIGN_KEY_DIR")
+}
+
 # Update this together with SRCREV_rkbin
 AXE_RK_BL32 = "bin/rk35/rk3588_bl32_v1.17.bin"
 

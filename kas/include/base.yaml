@@ -184,6 +184,11 @@ local_conf_header:
     AXE_UBOOT_SIGN_KEY_DIR = ""
     # AXE_UBOOT_SIGN_KEY_DIR = "${TOPDIR}/../env/keys/uboot-spl"
 
+    # If set to 1, permanently fuse the OTP with the key hash on first boot.
+    # THIS CANNOT BE UNDONE IN ANY WAY.
+    AXE_UBOOT_BURN_KEY_HASH = "0"
+    # AXE_UBOOT_BURN_KEY_HASH = "1"
+
   avb-signing: |
     AXE_AVB_SIGN_KEY_DIR = "${TOPDIR}/../meta-axelera/recipes-kernel/linux/files"
     # AXE_AVB_SIGN_KEY_DIR = "${TOPDIR}/../env/keys/avb"
