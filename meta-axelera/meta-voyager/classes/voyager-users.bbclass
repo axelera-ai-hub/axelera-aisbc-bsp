@@ -9,12 +9,17 @@ EXTRA_USERS_PARAMS = "\
   groupadd -g 1000 axelera; \
 "
 
-PASSWORD:itx-3588j = "\$1\$moraR.7A\$pfg9OHFPwNoI0xsrPGsHX/"
-PASSWORD:antelao-3588 = "\$1\$fK445h2M\$JFznFB4S6TEAxsGSd/jXE/"
+AXE_USER_PASSWORD ?= ""
+AXE_ROOT_PASSWORD ?= ""
 
-EXTRA_USERS_PARAMS += " useradd -m -p '${PASSWORD}' -g axelera -G axelera,docker,video,input ${WESTON_USER}; "
-EXTRA_USERS_PARAMS += " usermod -p '\$1\$duJ3gRL2\$Ixot1IIHoh.8B9HqKn1D./' root; "
+python () {
+    for var in ('AXE_USER_PASSWORD', 'AXE_ROOT_PASSWORD'):
+        if not d.getVar(var):
+            bb.fatal("%s is empty: users would have no password" % var)
+}
 
+EXTRA_USERS_PARAMS += " useradd -m -p '${AXE_USER_PASSWORD}' -g axelera -G axelera,docker,video,input ${WESTON_USER}; "
+EXTRA_USERS_PARAMS += " usermod -p '${AXE_ROOT_PASSWORD}' root; "
 
 do_create_mount_points() {
     mkdir -p ${IMAGE_ROOTFS}/data

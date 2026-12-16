@@ -211,3 +211,11 @@ local_conf_header:
     AVB_ROLLBACK_INDEX ?= "0"
     # "1" / "y" = eMMC security partition, "0" / "n" = RPMB
     AXE_OPTEE_ALWAYS_USE_SECURITY_PARTITION ?= "1"
+
+  passwords: |
+    # Password hashes for each user, e.g. from:
+    #   openssl passwd -6
+    # Escape every $ as \$
+    AXE_USER_PASSWORD:itx-3588j = "\$1\$moraR.7A\$pfg9OHFPwNoI0xsrPGsHX/"
+    AXE_USER_PASSWORD:antelao-3588 = "\$1\$fK445h2M\$JFznFB4S6TEAxsGSd/jXE/"
+    AXE_ROOT_PASSWORD = "\$1\$duJ3gRL2\$Ixot1IIHoh.8B9HqKn1D./"
