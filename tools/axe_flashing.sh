@@ -11,7 +11,10 @@
 #   LOADER   loader binary   (default: rk3588_spl_loader_*.bin next to this script)
 #   ADB      adb command     (default: adb, e.g. ADB="adb -s 3a6219273486f37b")
 #
-# Requires adb on the host. Please install it on your machine before using.
+# Requires adb on the host, for .mender images and to reboot the board into
+# the bootloader. Production images have no adbd, so the board must be put
+# in MaskROM mode by hand and .mender images must be flashed manually.
+# Please install it on your machine before using.
 # On Debian-based distros:
 #   apt install adb
 
@@ -24,7 +27,7 @@ ADB=${ADB:-adb}
 die() { echo "error: $*" >&2; exit 1; }
 
 usage() {
-	sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
 	exit 1
 }
 

@@ -5,6 +5,8 @@ BUILD_VARIANT = "${@'eng-' if d.getVar('AXE_ENGINEERING_BUILD') == '1' else ''}"
 IMAGE_LINK_NAME = "${IMAGE_BASENAME}-${BUILD_VARIANT}${MACHINE}-${DISTRO_VERSION}"
 
 ENG_PACKAGES = " \
+    android-tools-adbd \
+    android-tools-conf-rockchip \
     clinfo \
     cryptsetup \
     fio \
