@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Patrick Barsanti <patrick.barsanti@amarulasolutions.com>
+Date: Wed, 16 Dec 2026 12:00:00 +0100
+Subject: [PATCH] env: Only import allowed variables from storage
+
+The environment lives on the eMMC, where Linux can write it with
+fw_setenv. Every variable in it is honoured at boot, so root can change
+how the board boots, e.g. bootargs=init=/bin/sh.
+
+Start from the built-in default environment, and only take from storage
+the variables that must change at runtime: the ones Mender and the boot
+count use, and the board identity. Anything else written from Linux is
+ignored, and dropped at the next saveenv.
+
+Upstream-Status: Inappropriate [oe-specific]
+Signed-off-by: Patrick Barsanti <patrick.barsanti@amarulasolutions.com>
+---
+ env/common.c | 29 +++++++++++++++++++++++++++--
+ 1 file changed, 27 insertions(+), 2 deletions(-)
+
+diff --git a/env/common.c b/env/common.c
+--- a/env/common.c
++++ b/env/common.c
+@@ -177,6 +177,17 @@ int env_import(const char *buf, int check)
+ {
+ 	env_t *ep = (env_t *)buf;
+ 	int ret;
++	/* The only variables taken from storage, see below. */
++	static char * const allowlist[] = {
++		"bootcount",
++		"eth1addr",
++		"ethaddr",
++		"mender_boot_part",
++		"mender_boot_part_hex",
++		"mender_saveenv_canary",
++		"serial#",
++		"upgrade_available",
++	};
+ 
+ 	if (check) {
+ 		uint32_t crc;
+@@ -197,8 +208,22 @@ int env_import(const char *buf, int check)
+ 		return ret;
+ 	}
+ 
+-	if (himport_r(&env_htab, (char *)ep->data, ENV_SIZE, '\0', 0, 0,
+-			0, NULL)) {
++	/*
++	 * Start from the built-in default environment, then take only the
++	 * allowed variables from storage. Anything else written from Linux
++	 * with fw_setenv (bootargs, bootcmd, bootdelay...) is ignored, and
++	 * dropped at the next saveenv.
++	 */
++	if (!himport_r(&env_htab, (char *)default_environment,
++		       sizeof(default_environment), '\0', 0, 0, 0, NULL)) {
++		pr_err("Cannot import default environment: errno = %d\n",
++		       errno);
++		set_default_env("!import failed");
++		return 0;
++	}
++
++	if (himport_r(&env_htab, (char *)ep->data, ENV_SIZE, '\0', H_NOCLEAR,
++		      0, ARRAY_SIZE(allowlist), allowlist)) {
+ 		gd->flags |= GD_FLG_ENV_READY;
+ 		return 1;
+ 	}
+-- 
+2.43.0
