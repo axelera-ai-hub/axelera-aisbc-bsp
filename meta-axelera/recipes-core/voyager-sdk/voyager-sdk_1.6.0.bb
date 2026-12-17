@@ -32,6 +32,8 @@ RDEPENDS:${PN} = "\
     python3-dev \
     rockchip-libmali-dev \
     simde-dev \
+    vulkan-headers-dev \
+    vulkan-loader-dev \
     wget \
 "
 
