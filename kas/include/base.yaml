@@ -143,7 +143,7 @@ repos:
   axelera-doc:
     url: "https://github.com/axelera-ai-hub/aisbc.axelera-doc.git"
     branch: master
-    commit: 7da5580553a01ddf825cfad33d30efdcbcd02bd1
+    commit: 1d638dcb567982357868228ad00ff5c15dfff61c
     signed: false
     layers:
       .: disabled
