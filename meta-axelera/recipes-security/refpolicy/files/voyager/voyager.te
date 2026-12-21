@@ -123,6 +123,8 @@ allow ssh_keygen_t mnt_t:file { create getattr open write };
 
 #============= sshd_t ==============
 allow sshd_t syslogd_runtime_t:sock_file write;
+files_search_mnt(sshd_t)
+files_read_mnt_files(sshd_t)
 
 #============= system_dbusd_t ==============
 allow system_dbusd_t syslogd_runtime_t:sock_file write;
