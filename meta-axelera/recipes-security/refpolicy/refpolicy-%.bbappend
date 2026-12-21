@@ -9,7 +9,7 @@ SRC_URI:append:axelera-machine = "\
     file://voyager.te \
     "
 
-DEFAULT_ENFORCING:axelera-machine = "permissive"
+DEFAULT_ENFORCING:axelera-machine = "${@oe.utils.conditional('AXE_ENGINEERING_BUILD', '1', 'permissive', 'enforcing', d)}"
 
 do_configure:prepend:axelera-machine() {
     mkdir -p ${S}/policy/modules/voyager
