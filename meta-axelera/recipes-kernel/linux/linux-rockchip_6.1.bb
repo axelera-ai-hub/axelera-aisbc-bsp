@@ -28,6 +28,8 @@ SRC_URI:append = " \
     d)} \
 "
 
+SRC_URI:append = " ${@'' if d.getVar('AXE_ENGINEERING_BUILD') == '1' else 'file://${THISDIR}/files/production.cfg'}"
+
 SRCREV = "1eb2394bc8ef2b7c89c56c875069f0248b87615e"
 
 KERNEL_VERSION_SANITY_SKIP = "1"
