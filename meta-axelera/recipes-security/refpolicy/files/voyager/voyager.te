@@ -24,6 +24,7 @@ require {
         type NetworkManager_var_lib_t;
         type nsfs_t;
         type ntp_drift_t;
+        type ntpd_t;
         type removable_device_t;
         type root_t;
         type setfiles_t;
@@ -39,6 +40,7 @@ require {
         type systemd_resolved_runtime_t;
         type systemd_sessions_runtime_t;
         type systemd_sysusers_t;
+        type systemd_unit_t;
         type tmpfs_t;
         type unlabeled_t;
         type user_home_dir_t;
@@ -55,6 +57,7 @@ require {
         class file { create execute getattr link map mounton open read rename setattr unlink write };
         class filesystem { getattr mount };
         class lnk_file { getattr read };
+        class service { disable enable start status stop };
         class sock_file write;
 }
 
@@ -112,6 +115,9 @@ allow NetworkManager_t nsfs_t:file { open read };
 allow NetworkManager_t systemd_logind_runtime_t:dir watch;
 allow NetworkManager_t systemd_machined_runtime_t:dir watch;
 allow NetworkManager_t systemd_sessions_runtime_t:dir watch;
+
+#============= ntpd_t ==============
+allow ntpd_t systemd_unit_t:service { disable enable start status stop };
 
 #============= setfiles_t ==============
 allow setfiles_t root_t:chr_file { read write };
