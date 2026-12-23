@@ -75,6 +75,7 @@ allow dockerd_t { lib_t usr_t }:file mounton;
 
 #============= getty_t ==============
 allow getty_t self:capability2 checkpoint_restore;
+allow getty_t syslogd_runtime_t:sock_file write;
 
 #============= klogd_t ==============
 allow klogd_t bin_t:file { execute map read };
