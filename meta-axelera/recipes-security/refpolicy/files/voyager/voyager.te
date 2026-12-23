@@ -71,6 +71,7 @@ allow dnsmasq_t syslogd_runtime_t:sock_file write;
 
 #============= dockerd_t ==============
 allow dockerd_t { etc_t user_home_t xdm_tmp_t }:dir mounton;
+allow dockerd_t { user_home_t xdm_tmp_t }:dir getattr;
 allow dockerd_t { lib_t usr_t }:file mounton;
 
 #============= getty_t ==============
